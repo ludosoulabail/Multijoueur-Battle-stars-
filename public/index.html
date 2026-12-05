@@ -151,7 +151,7 @@ function drawChar2D(x,c,px,py,s,t,yaw,flash,mv,pitch,atk,su,kn){
  x.restore()}
 // ---------- VRAIE 3D : moteur WebGL (volumes, profondeur, éclairage, contours) ----------
 const GLC=document.createElement('canvas');GLC.width=GLC.height=512;
-let GLOK=false,gl=null,PG=null,U={},aP,aN,MS,MC,MB,KNF=false;const F16=new Float32Array(16),F9=new Float32Array(9),SPR=new Map(),CC={};
+let GLOK=false,gl=null,PG=null,U={},aP,aN,MS,MC,MBX,KNF=false;const F16=new Float32Array(16),F9=new Float32Array(9),SPR=new Map(),CC={};
 GLC.addEventListener('webglcontextlost',e=>{e.preventDefault();GLOK=false;SPR.clear()});
 const mI=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],mT=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],mS=(x,y,z)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
 const mRy=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1]},mRz=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,s,0,0,-s,c,0,0,0,0,1,0,0,0,0,1]};
@@ -169,7 +169,7 @@ try{gl=GLC.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:t
   const CS=16,V2=[],I2=[];for(let k=0;k<2;k++)for(let j=0;j<=CS;j++){const ph=j/CS*6.2832,x=Math.cos(ph),z=Math.sin(ph);V2.push(x,k*2-1,z,x,0,z)}
   for(let j=0;j<CS;j++){I2.push(j,CS+1+j,j+1,j+1,CS+1+j,CS+2+j)}MC=mk(V2,I2);
   {const FC=[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,1,0],[0,0,-1]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[0,0,1],[-1,0,0]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]],V3=[],I3=[];
-   FC.forEach((f,i)=>{for(const[su,sv]of[[-1,-1],[1,-1],[1,1],[-1,1]])V3.push(f[0][0]+su*f[1][0]+sv*f[2][0],f[0][1]+su*f[1][1]+sv*f[2][1],f[0][2]+su*f[1][2]+sv*f[2][2],f[0][0],f[0][1],f[0][2]);const o=i*4;I3.push(o,o+1,o+2,o,o+2,o+3)});MB=mk(V3,I3)}
+   FC.forEach((f,i)=>{for(const[su,sv]of[[-1,-1],[1,-1],[1,1],[-1,1]])V3.push(f[0][0]+su*f[1][0]+sv*f[2][0],f[0][1]+su*f[1][1]+sv*f[2][1],f[0][2]+su*f[1][2]+sv*f[2][2],f[0][0],f[0][1],f[0][2]);const o=i*4;I3.push(o,o+1,o+2,o,o+2,o+3)});MBX=mk(V3,I3)}
   gl.useProgram(PG);aP=gl.getAttribLocation(PG,'aP');aN=gl.getAttribLocation(PG,'aN');gl.enableVertexAttribArray(aP);gl.enableVertexAttribArray(aN);
   for(const k of['uM','uVP','uNW','uOut','uTap','uVR','uC'])U[k]=gl.getUniformLocation(PG,k);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.CULL_FACE);GLOK=true}}catch(e){console.warn('WebGL indisponible, rendu 2D de secours',e);GLOK=false}
 const useMesh=m=>{gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,m.ib);gl.vertexAttribPointer(aP,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(aN,3,gl.FLOAT,false,24,12)};
@@ -189,7 +189,7 @@ function g3(c,t,mv,atk,su,kn,th,pitch,N,flash,list){KNF=!!kn;
   p.M=mm(base,Ml);const BR=mm(base,Rl);p.nw=new Float32Array(9);for(let j=0;j<3;j++){const a=BR[j*4],b=BR[j*4+1],d2=BR[j*4+2],l=Math.hypot(a,b,d2)||1;p.nw[j*3]=a/l/sc[j];p.nw[j*3+1]=b/l/sc[j];p.nw[j*3+2]=d2/l/sc[j]}}
  const dr=(p,m)=>{F16.set(p.M);gl.uniformMatrix4fv(U.uM,false,F16);gl.uniformMatrix3fv(U.uNW,false,p.nw);const k=flash?[1,1,1]:rgb(p.c);gl.uniform3f(U.uC,k[0],k[1],k[2]);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0)};
  for(const pass of[1,0]){gl.cullFace(pass?gl.FRONT:gl.BACK);gl.uniform1f(U.uOut,pass?1.3:0);
-  useMesh(MS);gl.uniform1f(U.uTap,1);for(const p of SP)dr(p,MS);useMesh(MB);for(const p of BX)dr(p,MB);
+  useMesh(MS);gl.uniform1f(U.uTap,1);for(const p of SP)dr(p,MS);useMesh(MBX);for(const p of BX)dr(p,MBX);
   useMesh(MC);for(const p of SG){gl.uniform1f(U.uTap,p.tap);dr(p,MC)}}}
 function drawChar(x,c,px,py,s,t,yaw,flash,mv,pitch,atk,su,kn){
  if(!GLOK)return drawChar2D(x,c,px,py,s,t,yaw,flash,mv,pitch,atk,su,kn);
